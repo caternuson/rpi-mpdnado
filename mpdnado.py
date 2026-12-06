@@ -96,8 +96,16 @@ def mpd_get_playlist():
         playlist = mpc.playlistid()
         mpc.close()
         mpc.disconnect()
-        # only return "name" info, truncated
-        return [item.get('name', 'unknown')[:30] for item in playlist]
+        if len(playlist) > 0:
+            # for streams, name works best
+            if playlist[0].get('name'):
+                return [item.get('name', 'unknown')[:30] for item in playlist]
+            # otherwise combine artist + title
+            else:
+                return [
+                    item.get('artist', 'unknown')[:12] + " - " + item.get('title', 'unknown')[:20]
+                    for item in playlist
+                ]
     except:
         pass
 
